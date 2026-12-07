@@ -2,14 +2,21 @@
 
 Run this page:
   streamlit run demo_page.py
+
+The API base URL defaults to the local server. Set the API_URL environment
+variable to change the default, or pick another URL in the sidebar.
 """
 
 import json
+import os
 
 import httpx
 import streamlit as st
 
 WORKDIR_CMD = "ai-engineering-bootcamp-v2/week-1"  # path from repo root
+
+LOCAL_URL = "http://127.0.0.1:8000"
+LIVE_URL = "https://ai-internship-uop5.onrender.com"
 
 STAGES = [
     {
@@ -107,7 +114,15 @@ st.set_page_config(page_title="Week 1 /ask Demo", layout="wide")
 st.title("Week 1 — `/ask` Demo Runner")
 st.caption("One page, five sections. Copy the commands below, start the matching server, then hit **Run test**.")
 
-base_url = st.sidebar.text_input("API base URL", "http://127.0.0.1:8000")
+default_url = os.getenv("API_URL") or LOCAL_URL
+url_options = list(dict.fromkeys([default_url, LOCAL_URL, LIVE_URL]))
+base_url = st.sidebar.selectbox(
+    "API base URL",
+    url_options,
+    accept_new_options=True,
+    help="Local server, the live Render app, or type your own URL.",
+)
+st.sidebar.caption(f"Sending requests to {base_url}")
 
 st.sidebar.markdown("### Run this page")
 st.sidebar.code(
