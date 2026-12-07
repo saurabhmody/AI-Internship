@@ -12,6 +12,8 @@ import streamlit as st
 
 WORKDIR_CMD = "ai-engineering-bootcamp-v2/week-1v2"
 MODELS = ["gpt-4o-mini", "gpt-4o", "o3-mini"]
+APP_URL = "https://ai-eng-xszm.onrender.com"
+API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 
 
 def build_payload(question: str, model: str, force_bad: bool) -> dict:
@@ -96,9 +98,9 @@ st.caption(
     "One final demo endpoint. The separate `stages/` files show how this grows step by step."
 )
 
-base_url = st.sidebar.text_input(
-    "API base URL", os.environ.get("API_URL", "https://ai-eng-xszm.onrender.com")
-)
+shown_url = st.sidebar.text_input("API base URL", APP_URL)
+# The public address serves this page, so calls for it go to the API behind it.
+base_url = API_URL if shown_url == APP_URL else shown_url
 st.sidebar.markdown("### Start the API")
 st.sidebar.code(
     f"cd {WORKDIR_CMD}\n"
