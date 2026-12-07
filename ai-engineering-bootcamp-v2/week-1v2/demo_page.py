@@ -97,7 +97,7 @@ st.caption(
 )
 
 base_url = st.sidebar.text_input(
-    "API base URL", os.environ.get("API_URL", "http://127.0.0.1:8000")
+    "API base URL", os.environ.get("API_URL", "https://ai-eng-xszm.onrender.com")
 )
 st.sidebar.markdown("### Start the API")
 st.sidebar.code(
