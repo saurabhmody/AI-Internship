@@ -16,7 +16,7 @@ import streamlit as st
 WORKDIR_CMD = "ai-engineering-bootcamp-v2/week-1"  # path from repo root
 
 LOCAL_URL = "http://127.0.0.1:8000"
-LIVE_URL = "https://ai-internship-uop5.onrender.com"
+LIVE_URL = "https://ai-eng-week1-aq3m.onrender.com"
 
 STAGES = [
     {
