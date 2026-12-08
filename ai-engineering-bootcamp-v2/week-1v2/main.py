@@ -10,7 +10,6 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
 from openai import OpenAI
 from pydantic import BaseModel, Field, ValidationError
 
@@ -60,73 +59,6 @@ class AskResponse(BaseModel):
     latency_ms: int
     cost_usd: float
     attempts: list[AttemptResult]
-
-
-ASK_PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ask</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
-  select, button { font: inherit; padding: 6px 12px; margin-right: 8px; }
-  #answer { white-space: pre-wrap; }
-  #meta { color: #666; font-size: 14px; }
-</style>
-</head>
-<body>
-<h1>Ask a question</h1>
-<form id="form">
-  <p><textarea id="question" rows="4" placeholder="Type your question" required></textarea></p>
-  <select id="model" aria-label="Model">
-    <option value="gpt-4o" selected>gpt-4o</option>
-    <option value="gpt-4o-mini">gpt-4o-mini</option>
-  </select>
-  <button id="button">Ask</button>
-</form>
-<p id="answer" aria-live="polite"></p>
-<p id="meta"></p>
-<p><a href="/docs">API docs</a></p>
-<script>
-const el = (id) => document.getElementById(id);
-el("form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const question = el("question").value.trim();
-  if (!question) return;
-  el("button").disabled = true;
-  el("answer").textContent = "Thinking...";
-  el("meta").textContent = "";
-  try {
-    const response = await fetch("/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, model: el("model").value }),
-    });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const data = await response.json();
-    el("answer").textContent = data.answer.answer;
-    el("meta").textContent =
-      `Model: ${data.model} | Tokens: ${data.tokens_used} | Cost: $${data.cost_usd.toFixed(6)}` +
-      ` | Confidence: ${data.answer.confidence} | Sources needed: ${data.answer.sources_needed ? "yes" : "no"}`;
-  } catch (error) {
-    el("answer").textContent = "Request failed: " + error.message;
-  } finally {
-    el("button").disabled = false;
-  }
-});
-</script>
-</body>
-</html>
-"""
-
-
-@app.get("/", include_in_schema=False, response_class=HTMLResponse)
-def root() -> str:
-    """Serve the built-in ask page."""
-
-    return ASK_PAGE
 
 
 @app.get("/health")
